@@ -1,6 +1,7 @@
 ---
 name: skills-over-mcp
 description: 設計、實作、遷移或審查 MCP Skills 擴充功能（Skills over MCP、SEP-2640、io.modelcontextprotocol/skills）。適用於從 MCP Server 發布遠端 SKILL.md（skills/list、skills/get、skill:// URI、manifest digest）、在 Host 探索、驗證與核准遠端技能、選擇 FastMCP 或 TypeScript SDK，以及審查來源隔離與多租戶存取。Use when serving or loading Agent Skills over MCP. 不適用於撰寫一般本地 SKILL.md 或與 Skills 無關的 MCP Tools 開發。
+license: MIT
 metadata:
   version: "1.1"
   verified: "2026-11-30"

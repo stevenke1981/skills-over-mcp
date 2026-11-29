@@ -46,6 +46,7 @@ Claude Code 中可明確呼叫：`/skills-over-mcp`
 skills-over-mcp/
 ├── SKILL.md                                  # 入口：角色、發布、載入驗證、驗收流程
 ├── README.md                                 # 本檔：安裝與說明
+├── LICENSE                                   # MIT 授權
 └── references/
     ├── protocol-spec.md                      # 線路格式、manifest、驗證規則
     ├── implementation-and-security.md        # SDK 選擇、授權、資安與整合驗收
@@ -88,3 +89,7 @@ skills-ref validate path/to/skills-over-mcp
 ## 回報問題
 
 若發現內容已過時或有誤，請開 GitHub issue，並附上 SDK 版本與協定修訂版。
+
+## 授權
+
+[MIT](LICENSE)
