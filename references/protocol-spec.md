@@ -27,6 +27,18 @@ Server 在 `server/discover` 的回應中一併宣告 `capabilities.resources` �
 列出的四個方法都須帶上 2026-07-28 所定義的請求 metadata，成功回應的 `result` 皆有 `resultType: "complete"`、`ttlMs` 和 `cacheScope`。`ttlMs` 是新鮮度提示，`cacheScope` 控制是否可供共享中介快取，內容完整性仍依 manifest 驗證。未知技能、未知資源和無效目錄使用 `-32602`。檔案摘要、大小或 frontmatter 不符屬 Host 驗證失敗。
 [基礎協定與 metadata](https://modelcontextprotocol.io/specification/2026-07-28/basic/index#_meta) · [2026-07-28 變更](https://modelcontextprotocol.io/specification/2026-07-28/changelog)
 
+### HTTP 標頭
+
+透過 Streamable HTTP 傳送 2026-07-28 請求時，除了 body 內的 `_meta`，還須帶 SEP-2243 定義的標準標頭。Server 會比對標頭與 body，不符或缺少時以 HTTP 400 回 `-32020`（HeaderMismatch）。通知（notification）不須帶這些標頭。
+
+| 標頭 | 何時必帶 | 值 |
+| --- | --- | --- |
+| `MCP-Protocol-Version` | 每個請求 | 協商後的修訂版，例如 `2026-07-28` |
+| `Mcp-Method` | 每個請求 | 與 body 的 `method` 相同，例如 `skills/list` |
+| `Mcp-Name` | `resources/read`、`tools/call`、`prompts/get` 及 Tasks 的 `get`／`update`／`cancel` | 對應 `params.uri`、`params.name` 或 `params.taskId`，如 `resources/read` 須等於所讀檔案的 URI |
+
+`skills/list`、`skills/get` 和 `resources/directory/read` 不在 `Mcp-Name` 的對照表內，但讀取技能檔案的 `resources/read` 在。使用 SDK 的 Transport 時這些標頭會自動加上。自行實作 Client、代理或閘道時，須逐一轉送，不可剝除。以上依 TypeScript SDK 2.4.0 的 Server 實作與 2026-11-30 的實測整理。
+
 ## 條目與位元組範例
 
 - `uri` 指向主檔。URI 中技能目錄的最後一段要與 `frontmatter.name` 相同。`skill://` 的 authority 是命名空間的一段，交由原 MCP Server 解析，Client 不得對它做 DNS 或網路解析。
@@ -131,6 +143,7 @@ Server 在 `server/discover` 的回應中一併宣告 `capabilities.resources` �
 | 症狀 | 可能原因 | 處置 |
 | --- | --- | --- |
 | `skills/list` 或 `skills/get` 回 `-32601`，或探索結果沒有 `extensions` | Client 走舊版 `initialize` 握手，或 Server 未宣告擴充 | Client 應先確認 Server 已宣告擴充再呼叫（`-32601` 為基礎協定對未知方法的回應）。測試時把 Client 固定在 2026-07-28，部署可用自動協商 |
+| HTTP 400 並回 `-32020` | 缺少 `MCP-Protocol-Version`、`Mcp-Method`，或讀檔時缺少 `Mcp-Name`；也可能是標頭值與 body 不一致，或中介代理剝除了標頭 | 依 [HTTP 標頭](#http-標頭) 補齊並使其與 body 一致。檢查代理與閘道會原樣轉送標頭 |
 | `skills/get` 或 `resources/read` 回 `-32602` | URI 錯誤、技能已移除，或呼叫者無權讀取 | 核對 URI 與身分。不要以錯誤訊息推斷其他租戶的技能是否存在 |
 | 讀檔的 `size` 或 `digest` 與條目不符 | 持有的條目過期，或 Server 列出後重新組裝內容 | 拒用內容，以 `skills/get` 刷新條目。Server 端固定同一版快照 |
 | frontmatter 與條目不符 | 主檔已更新，或 YAML 映射遺漏欄位 | 拒載，刷新後依核准規則重新載入。Server 端原樣映射全部欄位 |
